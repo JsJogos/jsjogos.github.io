@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Jogos Moderna</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666f7d;
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --hover-gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+            --card-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            margin: 60px 0 40px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Container agora é controlado pelo JS para ordenação */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            width: 90%;
+            max-width: 1100px;
+            padding-bottom: 60px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .game-card:hover {
+            box-shadow: var(--hover-shadow);
+            border-color: #e0e7ff;
+            transform: translateY(-5px);
+        }
+
+        .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: #f3f4f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 40px;
+        }
+
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .game-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .play-button {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 30px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>JS Jogos</h1>
+        <p>Sua dose diária de desafios e raciocínio.</p>
+    </header>
+
+    <main class="container" id="gameContainer">
+        <a href="http://jsjogos.github.io/2048/" class="game-card" data-id="game-2048">
+            <div class="icon-wrapper">🧩</div>
+            <div class="game-title">2048 Classic</div>
+            <p class="game-desc">O clássico desafio de deslizar e somar blocos até atingir o número 2048.</p>
+            <span class="play-button">Jogar</span>
+        </a>
+
+        <a href="#" class="game-card" data-id="game-15puzzle">
+            <div class="icon-wrapper">🔢</div>
+            <div class="game-title">Puzzle do 15</div>
+            <p class="game-desc">Organize as peças numéricas na ordem correta deslizando-as pelo tabuleiro.</p>
+            <span class="play-button">Jogar</span>
+        </a>
+
+        <a href="#" class="game-card" data-id="game-math">
+            <div class="icon-wrapper">⚡</div>
+            <div class="game-title">Math Sprint</div>
+            <p class="game-desc">Resolva equações matemáticas simples contra o relógio. Quão rápido você é?</p>
+            <span class="play-button">Jogar</span>
+        </a>
+
+        <a href="#" class="game-card" data-id="game-color">
+            <div class="icon-wrapper">🎨</div>
+            <div class="game-title">Color Sense</div>
+            <p class="game-desc">Teste sua percepção visual encontrando a cor intrusa entre os blocos.</p>
+            <span class="play-button">Jogar</span>
+        </a>
+    </main>
+
+    <footer>
+        © 2026 JS Jogos. Feito para desafiar.
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('gameContainer');
+            const cards = Array.from(document.querySelectorAll('.game-card'));
+            
+            // 1. Função para carregar os cliques do LocalStorage
+            const getClicks = () => JSON.parse(localStorage.getItem('game_clicks')) || {};
+
+            // 2. Função para salvar o clique
+            const registerClick = (id) => {
+                const clicks = getClicks();
+                clicks[id] = (clicks[id] || 0) + 1;
+                localStorage.setItem('game_clicks', JSON.stringify(clicks));
+                // A reordenação acontece na próxima vez que abrir/recarregar
+            };
+
+            // 3. Adicionar evento de clique em cada card
+            cards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const id = card.getAttribute('data-id');
+                    registerClick(id);
+                });
+            });
+
+            // 4. Lógica de Ordenação (Ranking Decrescente)
+            const sortGames = () => {
+                const clicks = getClicks();
+                
+                const sortedCards = cards.sort((a, b) => {
+                    const clicksA = clicks[a.getAttribute('data-id')] || 0;
+                    const clicksB = clicks[b.getAttribute('data-id')] || 0;
+                    return clicksB - clicksA; // Ordem decrescente
+                });
+
+                // Remove os cards atuais e insere na nova ordem
+                sortedCards.forEach(card => container.appendChild(card));
+            };
+
+            // Executa a ordenação ao carregar a página
+            sortGames();
+        });
+    </script>
+</body>
+</html>
